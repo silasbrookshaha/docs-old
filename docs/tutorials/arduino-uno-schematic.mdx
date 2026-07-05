@@ -1,0 +1,342 @@
+---
+title: 'Arduino Uno Schematic'
+description: 'Create a schematic-only Arduino Uno reference circuit in tscircuit'
+icon: 'code'
+---
+
+## Overview
+
+In this tutorial, we'll create a schematic-only Arduino Uno style circuit in
+tscircuit. The goal is not to copy every manufacturing detail from the official
+board. Instead, we'll build the main schematic blocks that make an Uno useful:
+
+- ATmega328P microcontroller
+- 16 MHz crystal oscillator
+- reset pull-up and reset switch
+- 5 V, 3.3 V, and GND rails
+- USB-to-serial connection
+- digital, analog, power, and ICSP headers
+
+For the real board reference, keep the official Arduino Uno Rev3 schematic open:
+https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf
+
+## Create the Snippet
+
+Open [snippets.tscircuit.com](https://snippets.tscircuit.com), create a new
+snippet, and paste this code:
+
+```tsx
+export default () => (
+  <board width="100mm" height="70mm">
+    {/* Main MCU */}
+    <chip
+      name="U1"
+      manufacturerPartNumber="ATMEGA328P-PU"
+      schX={0}
+      schY={0}
+      schWidth={6}
+      schHeight={12}
+      schPinSpacing={0.55}
+      schPortArrangement={{
+        leftSide: {
+          pins: [
+            "RESET",
+            "PD0_RX",
+            "PD1_TX",
+            "PD2_D2",
+            "PD3_D3",
+            "PD4_D4",
+            "VCC",
+            "GND1",
+            "PB6_XTAL1",
+            "PB7_XTAL2",
+          ],
+          direction: "top-to-bottom",
+        },
+        rightSide: {
+          pins: [
+            "PB5_D13_SCK",
+            "PB4_D12_MISO",
+            "PB3_D11_MOSI",
+            "PB2_D10_SS",
+            "PB1_D9",
+            "PB0_D8",
+            "AVCC",
+            "AREF",
+            "GND2",
+            "PC0_A0",
+            "PC1_A1",
+            "PC2_A2",
+            "PC3_A3",
+            "PC4_A4_SDA",
+            "PC5_A5_SCL",
+          ],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    {/* USB-to-serial bridge */}
+    <chip
+      name="U2"
+      manufacturerPartNumber="USB-SERIAL-BRIDGE"
+      schX={-14}
+      schY={1.8}
+      schWidth={4}
+      schHeight={5}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["USB_D_PLUS", "USB_D_MINUS", "USB_5V", "USB_GND"],
+          direction: "top-to-bottom",
+        },
+        rightSide: {
+          pins: ["TXD", "RXD", "DTR"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    {/* Digital headers */}
+    <chip
+      name="J1"
+      manufacturerPartNumber="DIGITAL-0-7-HEADER"
+      schX={13}
+      schY={5.5}
+      schWidth={3}
+      schHeight={5}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["D0_RX", "D1_TX", "D2", "D3", "D4", "D5", "D6", "D7"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+    <chip
+      name="J2"
+      manufacturerPartNumber="DIGITAL-8-13-HEADER"
+      schX={13}
+      schY={-2}
+      schWidth={3}
+      schHeight={5}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["D8", "D9", "D10_SS", "D11_MOSI", "D12_MISO", "D13_SCK", "GND", "AREF"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    {/* Analog and power headers */}
+    <chip
+      name="J3"
+      manufacturerPartNumber="ANALOG-IN-HEADER"
+      schX={13}
+      schY={-9}
+      schWidth={3}
+      schHeight={4}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["A0", "A1", "A2", "A3", "A4_SDA", "A5_SCL"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+    <chip
+      name="J4"
+      manufacturerPartNumber="POWER-HEADER"
+      schX={-13}
+      schY={-6}
+      schWidth={3}
+      schHeight={5}
+      schPortArrangement={{
+        rightSide: {
+          pins: ["IOREF", "RESET", "3V3", "5V", "GND1", "GND2", "VIN"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    {/* ICSP header for SPI programming */}
+    <chip
+      name="J5"
+      manufacturerPartNumber="ICSP-2X3-HEADER"
+      schX={5.5}
+      schY={8}
+      schWidth={3}
+      schHeight={3}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["MISO", "SCK", "RESET"],
+          direction: "top-to-bottom",
+        },
+        rightSide: {
+          pins: ["5V", "MOSI", "GND"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    {/* Oscillator and reset support */}
+    <crystal name="Y1" frequency="16MHz" schX={-6} schY={-3.5} />
+    <capacitor name="C1" capacitance="22pF" schX={-8.5} schY={-2.5} />
+    <capacitor name="C2" capacitance="22pF" schX={-8.5} schY={-4.5} />
+    <resistor name="R1" resistance="10k" schX={-6.5} schY={4.5} schRotation="90deg" />
+    <chip
+      name="SW1"
+      manufacturerPartNumber="RESET-SWITCH"
+      schX={-9.5}
+      schY={3.2}
+      schWidth={2}
+      schHeight={1.5}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["pin1"],
+          direction: "top-to-bottom",
+        },
+        rightSide: {
+          pins: ["pin2"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+    <capacitor name="C3" capacitance="0.1uF" schX={-10.5} schY={1.8} />
+
+    {/* Power decoupling */}
+    <capacitor name="C4" capacitance="0.1uF" schX={-2} schY={7.2} />
+    <capacitor name="C5" capacitance="0.1uF" schX={2} schY={7.2} />
+    <capacitor name="C6" capacitance="0.1uF" schX={-13} schY={-10.5} />
+
+    {/* Net labels used as rails */}
+    <netlabel net="net.5V" schX={-10} schY={7} />
+    <netlabel net="net.3V3" schX={-12} schY={-9.5} />
+    <netlabel net="net.GND" schX={-10} schY={-10.8} />
+
+    {/* Power rails */}
+    <trace from=".U1 > .VCC" to="net.5V" />
+    <trace from=".U1 > .AVCC" to="net.5V" />
+    <trace from=".U1 > .GND1" to="net.GND" />
+    <trace from=".U1 > .GND2" to="net.GND" />
+    <trace from=".U1 > .AREF" to=".J2 > .AREF" />
+    <trace from=".J4 > .5V" to="net.5V" />
+    <trace from=".J4 > .3V3" to="net.3V3" />
+    <trace from=".J4 > .GND1" to="net.GND" />
+    <trace from=".J4 > .GND2" to="net.GND" />
+    <trace from=".J5 > .5V" to="net.5V" />
+    <trace from=".J5 > .GND" to="net.GND" />
+
+    {/* Reset circuit */}
+    <trace from=".U1 > .RESET" to="net.RESET" />
+    <trace from=".J4 > .RESET" to="net.RESET" />
+    <trace from=".J5 > .RESET" to="net.RESET" />
+    <trace from=".R1 > .pin1" to="net.5V" />
+    <trace from=".R1 > .pin2" to="net.RESET" />
+    <trace from=".SW1 > .pin1" to="net.RESET" />
+    <trace from=".SW1 > .pin2" to="net.GND" />
+    <trace from=".U2 > .DTR" to=".C3 > .pin1" />
+    <trace from=".C3 > .pin2" to="net.RESET" />
+
+    {/* Crystal oscillator */}
+    <trace from=".U1 > .PB6_XTAL1" to=".Y1 > .pin1" />
+    <trace from=".U1 > .PB7_XTAL2" to=".Y1 > .pin2" />
+    <trace from=".C1 > .pin1" to=".Y1 > .pin1" />
+    <trace from=".C2 > .pin1" to=".Y1 > .pin2" />
+    <trace from=".C1 > .pin2" to="net.GND" />
+    <trace from=".C2 > .pin2" to="net.GND" />
+
+    {/* USB serial to MCU */}
+    <trace from=".U2 > .TXD" to=".U1 > .PD0_RX" />
+    <trace from=".U2 > .RXD" to=".U1 > .PD1_TX" />
+    <trace from=".U2 > .USB_5V" to="net.5V" />
+    <trace from=".U2 > .USB_GND" to="net.GND" />
+
+    {/* Digital header wiring */}
+    <trace from=".J1 > .D0_RX" to=".U1 > .PD0_RX" />
+    <trace from=".J1 > .D1_TX" to=".U1 > .PD1_TX" />
+    <trace from=".J1 > .D2" to=".U1 > .PD2_D2" />
+    <trace from=".J1 > .D3" to=".U1 > .PD3_D3" />
+    <trace from=".J1 > .D4" to=".U1 > .PD4_D4" />
+    <trace from=".J2 > .D8" to=".U1 > .PB0_D8" />
+    <trace from=".J2 > .D9" to=".U1 > .PB1_D9" />
+    <trace from=".J2 > .D10_SS" to=".U1 > .PB2_D10_SS" />
+    <trace from=".J2 > .D11_MOSI" to=".U1 > .PB3_D11_MOSI" />
+    <trace from=".J2 > .D12_MISO" to=".U1 > .PB4_D12_MISO" />
+    <trace from=".J2 > .D13_SCK" to=".U1 > .PB5_D13_SCK" />
+    <trace from=".J2 > .GND" to="net.GND" />
+
+    {/* Analog header wiring */}
+    <trace from=".J3 > .A0" to=".U1 > .PC0_A0" />
+    <trace from=".J3 > .A1" to=".U1 > .PC1_A1" />
+    <trace from=".J3 > .A2" to=".U1 > .PC2_A2" />
+    <trace from=".J3 > .A3" to=".U1 > .PC3_A3" />
+    <trace from=".J3 > .A4_SDA" to=".U1 > .PC4_A4_SDA" />
+    <trace from=".J3 > .A5_SCL" to=".U1 > .PC5_A5_SCL" />
+
+    {/* ICSP wiring */}
+    <trace from=".J5 > .MISO" to=".U1 > .PB4_D12_MISO" />
+    <trace from=".J5 > .MOSI" to=".U1 > .PB3_D11_MOSI" />
+    <trace from=".J5 > .SCK" to=".U1 > .PB5_D13_SCK" />
+
+    {/* Decoupling capacitors */}
+    <trace from=".C4 > .pin1" to="net.5V" />
+    <trace from=".C4 > .pin2" to="net.GND" />
+    <trace from=".C5 > .pin1" to="net.5V" />
+    <trace from=".C5 > .pin2" to="net.GND" />
+    <trace from=".C6 > .pin1" to="net.3V3" />
+    <trace from=".C6 > .pin2" to="net.GND" />
+  </board>
+)
+```
+
+Click **Run**, then switch to the schematic view.
+
+## Walk Through the Blocks
+
+### ATmega328P core
+
+`U1` is the ATmega328P. The pin names keep both the microcontroller port names
+and the Arduino header names visible, for example `PB5_D13_SCK` and
+`PC4_A4_SDA`.
+
+### Clock circuit
+
+`Y1`, `C1`, and `C2` model the 16 MHz crystal and its load capacitors. The
+crystal connects to `PB6_XTAL1` and `PB7_XTAL2`; both capacitors return to GND.
+
+### Reset circuit
+
+`R1` pulls `net.RESET` up to 5 V. `SW1` pulls reset to GND when pressed. `C3`
+models the auto-reset capacitor from the USB-to-serial bridge `DTR` signal.
+
+### Headers
+
+The headers expose the same groups beginners expect from an Arduino Uno:
+
+- `J1` exposes digital pins 0 through 7.
+- `J2` exposes digital pins 8 through 13, GND, and AREF.
+- `J3` exposes analog inputs A0 through A5.
+- `J4` exposes the power header.
+- `J5` exposes the 2x3 ICSP SPI header.
+
+### USB serial
+
+`U2` is a schematic placeholder for the USB-to-serial bridge. It connects TXD to
+the MCU RX pin, RXD to the MCU TX pin, and DTR to reset through `C3`.
+
+## Things to Check in the Schematic View
+
+After running the snippet, check these nets:
+
+- `net.5V` connects to MCU `VCC`, `AVCC`, the power header, and the ICSP header.
+- `net.GND` connects to both MCU ground pins and the support capacitors.
+- `D11_MOSI`, `D12_MISO`, and `D13_SCK` connect to both the digital header and
+  the ICSP header.
+- `A4_SDA` and `A5_SCL` connect to the analog header for I2C use.
+- `net.RESET` connects the MCU, reset switch, power header reset pin, and ICSP
+  reset pin.
+
+## Next Steps
+
+To turn this into a PCB-oriented project later, replace the placeholder chips
+and headers with real footprints, then add the USB connector, voltage regulator,
+and board outline. For this tutorial, keeping it schematic-only makes the Uno
+pin relationships easier to study.
